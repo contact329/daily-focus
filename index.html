@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Focus — 高階専用</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-top:#FCF6EC; --bg-mid:#F2EADC; --bg-bot:#ECE6DC;
+  --card:#FCFAF4; --ink:#26241F; --sub:#6E6A62; --line:#E6DECF;
+  --accent:#C98A5E; --accent2:#B0723F; --sky:#6E8593; --green:#7E9B72;
+  --hi:#D4544E; --mid:#D8A93C; --lo:#7E9B72;
+  --shadow:0 6px 24px rgba(176,114,63,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:'Noto Sans JP',sans-serif; color:var(--ink); line-height:1.6;
+  background:
+    radial-gradient(900px 500px at 50% -4%, rgba(214,150,95,.22), transparent 56%),
+    radial-gradient(680px 520px at 85% 104%, rgba(110,133,147,.10), transparent 58%),
+    linear-gradient(168deg,var(--bg-top) 0%,var(--bg-mid) 55%,var(--bg-bot) 100%);
+  background-attachment:fixed;
+  padding:24px 18px 80px;
+}
+.wrap{max-width:760px;margin:0 auto}
+.serif{font-family:'Shippori Mincho',serif}
+
+/* ===== ヘッダー ===== */
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:22px;transition:opacity .4s}
+.date-big{font-family:'Shippori Mincho',serif;font-size:30px;font-weight:700;letter-spacing:.02em}
+.date-sub{color:var(--sub);font-size:13px;margin-top:2px}
+.hbtns{display:flex;gap:8px}
+.icon-btn{background:#fff;border:1px solid var(--line);color:var(--sub);border-radius:11px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent2)}
+
+/* ===== カード共通 ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:18px}
+.card-title{font-family:'Shippori Mincho',serif;font-size:17px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.muted{color:var(--sub);font-size:13px}
+
+/* ===== ボタン ===== */
+.cta{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;font-weight:800;font-size:15px;padding:12px 24px;border-radius:12px;cursor:pointer;font-family:inherit;transition:transform .1s,box-shadow .2s;box-shadow:0 4px 14px rgba(176,114,63,.25)}
+.cta:hover{transform:translateY(-1px);box-shadow:0 7px 20px rgba(176,114,63,.32)}
+.cta:active{transform:translateY(0)}
+.cta.full{width:100%}
+.ghost{background:#fff;border:1px solid var(--line);color:var(--sub);font-weight:700;font-size:14px;padding:11px 18px;border-radius:12px;cursor:pointer;font-family:inherit;transition:.15s}
+.ghost:hover{border-color:var(--accent);color:var(--accent2)}
+
+/* 優先度チップ */
+.pri-chip{border:1px solid var(--line);background:#fff;color:var(--sub);padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;user-select:none;white-space:nowrap}
+.pri-chip.high{background:rgba(212,84,78,.12);border-color:rgba(212,84,78,.4);color:var(--hi)}
+.pri-chip.mid{background:rgba(216,169,60,.14);border-color:rgba(216,169,60,.45);color:#a87f17}
+.pri-chip.low{background:rgba(126,155,114,.14);border-color:rgba(126,155,114,.45);color:#577049}
+
+/* ===== モードA：朝のプランニング ===== */
+#modeA{display:none}
+.add-row{display:flex;gap:8px;margin-bottom:14px}
+.add-row input{flex:1;font-family:inherit;font-size:15px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.add-row input:focus{outline:none;border-color:var(--accent)}
+.plan-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+.plan-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.plan-item .grip{cursor:grab;color:var(--line);font-size:18px;line-height:1}
+.plan-item.dragging{opacity:.4}
+.plan-item .ptext{flex:1;font-size:15px;font-weight:500}
+.pomo-ctrl{display:flex;align-items:center;gap:4px;color:var(--sub);font-size:13px;white-space:nowrap}
+.pomo-ctrl button{width:22px;height:22px;border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;font-size:14px;line-height:1;color:var(--sub)}
+.slot-select{font-family:inherit;font-size:12px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--sub);max-width:96px}
+.del-x{cursor:pointer;color:#cbb;font-size:18px;line-height:1;padding:0 2px}
+.del-x:hover{color:var(--hi)}
+
+/* ===== モードB：フォーカス ===== */
+#modeB{display:none}
+
+/* ヒーロー */
+.hero{background:linear-gradient(150deg,#fffdf7,#fff7ec);border:2px solid #ffe6cc;border-radius:24px;padding:26px 22px 28px;box-shadow:0 10px 36px rgba(176,114,63,.16);text-align:center;margin-bottom:20px;position:relative;overflow:hidden}
+.hero-kicker{font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--accent2);text-transform:uppercase;margin-bottom:6px}
+.hero-task{font-family:'Shippori Mincho',serif;font-size:27px;font-weight:700;line-height:1.4;color:var(--ink);min-height:38px;word-break:break-word}
+.hero-meta{margin-top:8px;display:flex;gap:10px;align-items:center;justify-content:center;color:var(--sub);font-size:13px;flex-wrap:wrap}
+.hero-empty .hero-task{color:var(--green)}
+
+/* 円形ブレスタイマー（cockpit流用） */
+.breath-wrap{position:relative;width:300px;height:300px;max-width:78vw;max-height:78vw;display:flex;align-items:center;justify-content:center;margin:18px auto 6px}
+.breath-wrap .halo{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle, rgba(201,138,94,.22), rgba(201,138,94,.05) 64%, transparent 71%);animation:breathe 9s ease-in-out infinite}
+.breath-wrap .glow{position:absolute;inset:38px;border-radius:50%;background:radial-gradient(circle, rgba(255,238,214,.85), rgba(201,138,94,.16) 55%, transparent 72%);filter:blur(2px);animation:breathe 9s ease-in-out infinite}
+.breath-wrap .ring{position:absolute;inset:32px;border-radius:50%;border:1.5px solid rgba(201,138,94,.5);box-shadow:0 0 30px rgba(201,138,94,.16), inset 0 0 22px rgba(201,138,94,.09);animation:breathe 9s ease-in-out infinite}
+.breath-wrap .enso{position:absolute;inset:15px;color:var(--accent);opacity:.5;animation:spin 75s linear infinite}
+.breath-wrap .enso svg{width:100%;height:100%}
+.breath-wrap.running .halo,.breath-wrap.running .glow,.breath-wrap.running .ring{animation-play-state:running}
+.breath-wrap:not(.running) .halo,.breath-wrap:not(.running) .glow,.breath-wrap:not(.running) .ring{animation-play-state:paused}
+.core{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
+.phase-label{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--accent2);margin-bottom:6px}
+.timer{font-family:'Shippori Mincho',serif;font-size:66px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;color:var(--ink);text-shadow:0 2px 16px rgba(176,114,63,.12)}
+.timer.warn{color:var(--accent)}
+.timer.pulse{animation:tpulse .7s infinite}
+.pomo-dots{display:flex;gap:6px;margin-top:10px}
+.pomo-dots i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
+.pomo-dots i.on{background:var(--accent)}
+@keyframes breathe{0%,100%{transform:scale(.9);opacity:.85}50%{transform:scale(1.06);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes tpulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* タイマープリセット */
+.presets{display:flex;gap:7px;justify-content:center;margin:14px 0 4px;flex-wrap:wrap}
+.preset{border:1px solid var(--line);background:#fff;color:var(--sub);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.preset.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+
+.timer-btns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+
+/* 進捗バー */
+.prog-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.prog-pct{font-family:'Shippori Mincho',serif;font-size:22px;font-weight:700}
+.bar{height:12px;border-radius:999px;background:#efe7d8;overflow:hidden}
+.bar > span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:999px;transition:width .5s ease}
+
+/* Up Next */
+.upnext{list-style:none;display:flex;flex-direction:column;gap:7px}
+.upnext li{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:14px;padding:7px 10px;border:1px dashed var(--line);border-radius:10px;background:#fff8}
+.upnext li .n{font-size:11px;font-weight:800;color:var(--accent2);min-width:18px}
+
+/* 今日のリスト */
+.daylist{list-style:none;display:flex;flex-direction:column;gap:7px}
+.daylist li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 12px;font-size:14px}
+.daylist li.done{opacity:.5}
+.daylist li.done .dtext{text-decoration:line-through}
+.daylist li.cur{border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,138,94,.12)}
+.daylist .dtext{flex:1}
+.chk{width:20px;height:20px;border:2px solid var(--line);border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;flex-shrink:0}
+.chk.on{background:var(--green);border-color:var(--green)}
+.dpomo{color:var(--sub);font-size:12px;white-space:nowrap}
+
+/* タイムライン */
+.tl-toggle{cursor:pointer}
+.timeline{position:relative;border-left:2px solid var(--line);margin-left:6px;display:none}
+.timeline.open{display:block}
+.tl-slot{display:flex;align-items:center;gap:10px;padding:3px 0 3px 14px;position:relative;min-height:30px}
+.tl-slot::before{content:'';position:absolute;left:-5px;top:50%;width:8px;height:8px;border-radius:50%;background:var(--line);transform:translateY(-50%)}
+.tl-time{font-size:10px;line-height:1.35;color:var(--sub);width:52px;font-variant-numeric:tabular-nums;flex-shrink:0}
+.tl-time b{font-size:12px;color:var(--accent2)}
+.tl-task{flex:1;font-size:13px;color:var(--ink);border:1px dashed transparent;border-radius:8px;padding:4px 8px;min-height:26px}
+.tl-slot.filled .tl-task{background:rgba(201,138,94,.09);border-color:rgba(201,138,94,.25)}
+.tl-slot.now{background:rgba(255,140,66,.08)}
+.tl-slot.now::before{background:var(--accent);box-shadow:0 0 0 4px rgba(201,138,94,.2)}
+.tl-slot.now .tl-time{color:var(--accent2);font-weight:800}
+.tl-slot.dragover .tl-task{border-color:var(--accent);background:rgba(201,138,94,.14)}
+
+/* focus-mode：他を減光 */
+body.focus-mode header,
+body.focus-mode #progressCard,
+body.focus-mode #upnextCard,
+body.focus-mode #listCard,
+body.focus-mode #timelineCard{opacity:.22;filter:saturate(.6);transition:opacity .5s}
+body.focus-mode header:hover,
+body.focus-mode #progressCard:hover,
+body.focus-mode #upnextCard:hover,
+body.focus-mode #listCard:hover,
+body.focus-mode #timelineCard:hover{opacity:1}
+.focus-hint{display:none;text-align:center;color:var(--sub);font-size:12px;margin-top:6px}
+body.focus-mode .focus-hint{display:block}
+
+/* 設定モーダル */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(38,36,31,.4);z-index:50;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border-radius:18px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h3{font-family:'Shippori Mincho',serif;font-size:18px;margin-bottom:16px}
+.fld{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:14px}
+.fld input,.fld select{font-family:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;width:110px;text-align:center}
+
+/* MIT（今日の1番／カエル） */
+.mit-star{cursor:pointer;font-size:18px;line-height:1;color:#d8c8b0;user-select:none;transition:transform .12s}
+.mit-star:hover{transform:scale(1.2)}
+.mit-star.on{color:var(--green)}
+.mit-badge{background:rgba(126,155,114,.16);border:1px solid rgba(126,155,114,.5);color:#577049;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+
+/* リアリティチェック */
+.reality{margin-top:14px;font-size:13px;border-radius:12px;padding:11px 14px;line-height:1.5}
+.reality:empty{display:none}
+.reality.ok{background:rgba(126,155,114,.1);border:1px solid rgba(126,155,114,.3);color:#577049}
+.reality.over{background:rgba(212,84,78,.08);border:1px solid rgba(212,84,78,.3);color:var(--hi)}
+.reality .muted{color:inherit;opacity:.8}
+
+/* 全画面集中モード */
+.fs-exit{display:none;position:absolute;top:14px;right:16px;background:#fff;border:1px solid var(--line);color:var(--sub);border-radius:10px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;z-index:3}
+body.fullscreen{overflow:hidden}
+body.fullscreen header,
+body.fullscreen #progressCard,
+body.fullscreen #upnextCard,
+body.fullscreen #listCard,
+body.fullscreen #timelineCard{display:none !important}
+body.fullscreen .wrap{max-width:none}
+body.fullscreen #hero{position:fixed;inset:0;margin:0;border-radius:0;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:none;z-index:40;padding:40px 20px}
+body.fullscreen #hero .hero-task{font-size:38px}
+body.fullscreen .breath-wrap{width:360px;height:360px}
+body.fullscreen .timer{font-size:80px}
+body.fullscreen .fs-exit{display:block}
+body.fullscreen .presets{opacity:.5}
+
+@media(max-width:560px){
+  body{padding:18px 12px 70px}
+  .date-big{font-size:24px}
+  .hero-task{font-size:22px}
+  .timer{font-size:54px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="date-big serif" id="dateBig">—</div>
+      <div class="date-sub" id="dateSub"></div>
+    </div>
+    <div class="hbtns">
+      <button class="icon-btn" id="planBtn" title="朝のプランニングへ">📝 編集</button>
+      <button class="icon-btn" id="settingsBtn" title="設定">⚙</button>
+    </div>
+  </header>
+
+  <!-- ========== モードA：朝のプランニング ========== -->
+  <section id="modeA">
+    <div class="card">
+      <div class="card-title">🌅 今日やることを決める</div>
+      <div class="muted" style="margin-bottom:14px">朝活の流れのまま、今日片付けるタスクを書き出そう。上から順に取り組む「キュー」になります。各タスクは何コマ（1コマ30分）かかるか見積もり、固定したいものは右でコマを指定。業務時間は 8:30–20:00（全23コマ）。</div>
+      <div class="add-row">
+        <input id="planInput" type="text" placeholder="タスクを入力して Enter（例：提案書の作成）" autocomplete="off">
+        <button class="cta" id="planAddBtn">追加</button>
+      </div>
+      <ul class="plan-list" id="planList"></ul>
+      <div class="reality" id="reality"></div>
+    </div>
+    <button class="cta full" id="startFocusBtn" style="font-size:16px;padding:15px">フォーカスを開始する →</button>
+  </section>
+
+  <!-- ========== モードB：フォーカス ========== -->
+  <section id="modeB">
+
+    <!-- ヒーロー：今これだけ -->
+    <div class="hero" id="hero">
+      <button class="fs-exit" id="fsExitBtn" title="全画面を終了">✕ 全画面を終了</button>
+      <div class="hero-kicker">今 これだけ</div>
+      <div class="hero-task serif" id="heroTask">—</div>
+      <div class="hero-meta" id="heroMeta"></div>
+
+      <div class="breath-wrap" id="breath">
+        <div class="halo"></div><div class="glow"></div><div class="ring"></div>
+        <div class="enso"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="50" cy="50" r="46" stroke-dasharray="270 19" transform="rotate(-95 50 50)"/></svg></div>
+        <div class="core">
+          <div class="phase-label" id="phaseLabel">集中</div>
+          <div class="timer" id="timer">25:00</div>
+          <div class="pomo-dots" id="pomoDots"></div>
+        </div>
+      </div>
+
+      <div class="presets" id="presets">
+        <button class="preset on" data-phase="focus">集中</button>
+        <button class="preset" data-phase="short">小休憩</button>
+        <button class="preset" data-phase="long">長休憩</button>
+      </div>
+
+      <div class="timer-btns">
+        <button class="cta" id="playBtn">開始</button>
+        <button class="ghost" id="resetBtn">リセット</button>
+        <button class="ghost" id="skipBtn">スキップ</button>
+        <button class="ghost" id="doneBtn" style="border-color:var(--green);color:#577049">✓ 完了</button>
+        <button class="ghost" id="fsBtn" title="全画面集中モード">⛶ 全画面</button>
+      </div>
+      <div class="focus-hint">集中モード中。他のカードはマウスを乗せると表示されます。</div>
+    </div>
+
+    <!-- 今日の全体像 -->
+    <div class="card" id="progressCard">
+      <div class="prog-head">
+        <div class="card-title" style="margin:0">📊 今日の進捗</div>
+        <div class="prog-pct" id="progPct">0%</div>
+      </div>
+      <div class="bar"><span id="progBar" style="width:0%"></span></div>
+      <div class="muted" id="progText" style="margin-top:8px"></div>
+    </div>
+
+    <!-- Up Next -->
+    <div class="card" id="upnextCard">
+      <div class="card-title">⏭ 次は何か</div>
+      <ul class="upnext" id="upnext"></ul>
+    </div>
+
+    <!-- 今日のリスト -->
+    <div class="card" id="listCard">
+      <div class="card-title">📋 今日のタスク</div>
+      <ul class="daylist" id="dayList"></ul>
+    </div>
+
+    <!-- タイムライン -->
+    <div class="card" id="timelineCard">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div class="card-title tl-toggle" id="tlToggle" style="margin:0">🕐 タイムライン <span class="muted" style="font-weight:400">（クリックで開閉）</span></div>
+        <button class="ghost" id="rebuildBtn" style="font-size:13px;padding:8px 14px">🔄 今から組み直す</button>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+
+  </section>
+</div>
+
+<!-- 設定モーダル -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3>⚙ 設定</h3>
+    <div class="fld"><span>集中（分）</span><input type="number" id="setFocus" min="1" max="120"></div>
+    <div class="fld"><span>小休憩（分）</span><input type="number" id="setShort" min="1" max="60"></div>
+    <div class="fld"><span>長休憩（分）</span><input type="number" id="setLong" min="1" max="60"></div>
+    <div class="fld"><span>1日の開始</span><input type="time" id="setStart"></div>
+    <div class="fld"><span>1日の終了</span><input type="time" id="setEnd"></div>
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button class="cta" id="setSave" style="flex:1">保存</button>
+      <button class="ghost" id="setClose">閉じる</button>
+    </div>
+    <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+      <button class="ghost" id="resetDay" style="color:var(--hi);border-color:rgba(212,84,78,.3);font-size:13px">今日のデータをリセット</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ ユーティリティ ============ */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const todayKey = () => { const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const uid = () => Math.random().toString(36).slice(2,9);
+const WD = ['日','月','火','水','木','金','土'];
+const PRI = { high:'🔴 高', mid:'🟡 中', low:'🟢 低' };
+const PRI_NEXT = { high:'mid', mid:'low', low:'high' };
+
+/* ============ 状態 ============ */
+const SKEY = 'dailyFocus:settings';
+const defSettings = { focusMin:25, shortBreak:5, longBreak:15, dayStart:'08:30', dayEnd:'20:00', komaMin:30 };
+let settings = Object.assign({}, defSettings, JSON.parse(localStorage.getItem(SKEY)||'{}'));
+// 旧デフォルト(06:00-24:00)で保存済みなら業務時間8:30-20:00へ移行
+if(settings.dayStart==='06:00' && settings.dayEnd==='24:00'){ settings.dayStart='08:30'; settings.dayEnd='20:00'; }
+if(settings.komaMin===undefined) settings.komaMin=30;
+localStorage.setItem(SKEY, JSON.stringify(settings)); // 移行/初期値を永続化
+
+const DKEY = 'dailyFocus:'+todayKey();
+let state = JSON.parse(localStorage.getItem(DKEY)||'null') || {
+  date: todayKey(), planned:false, tasks:[], order:[], blocks:{}, pomodoroCount:0, mitId:null
+};
+if(state.mitId===undefined) state.mitId=null;
+
+function save(){ localStorage.setItem(DKEY, JSON.stringify(state)); }
+function saveSettings(){ localStorage.setItem(SKEY, JSON.stringify(settings)); }
+
+/* slotリスト生成（1コマ＝komaMin分刻み） */
+function slotList(){
+  const [sh,sm]=settings.dayStart.split(':').map(Number);
+  let [eh,em]=settings.dayEnd.split(':').map(Number);
+  if(eh===0&&em===0) eh=24;
+  const step=settings.komaMin||30;
+  const out=[]; let t=sh*60+sm; const end=eh*60+em;
+  for(; t+step<=end; t+=step){ out.push(pad(Math.floor(t/60)%24)+':'+pad(t%60)); }
+  return out;
+}
+// 現在時刻が属するコマ（業務時間外は''）
+function nowSlot(){
+  const d=new Date(); const now=d.getHours()*60+d.getMinutes();
+  const step=settings.komaMin||30;
+  const slots=slotList();
+  for(const s of slots){ const m=minutesOf(s); if(now>=m && now<m+step) return s; }
+  return '';
+}
+// コマ番号（1始まり）。未配置や時間外は0
+function komaIndex(slot){ const i=slotList().indexOf(slot); return i<0?0:i+1; }
+const taskById = id => state.tasks.find(t=>t.id===id);
+
+/* ============ ヘッダー ============ */
+function renderHeader(){
+  const d=new Date();
+  $('dateBig').textContent = `${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`;
+  const done = state.tasks.filter(t=>t.done).length;
+  $('dateSub').textContent = state.planned
+    ? `今日のタスク ${state.tasks.length}件 ／ 完了 ${done}件`
+    : '朝のプランニングをはじめましょう';
+}
+
+/* ============ モード切替 ============ */
+function showMode(m){
+  $('modeA').style.display = m==='A'?'block':'none';
+  $('modeB').style.display = m==='B'?'block':'none';
+  if(m==='B') renderFocus();
+  else renderPlan();
+}
+
+/* ============ モードA：プランニング ============ */
+function addTask(text){
+  text=text.trim(); if(!text) return;
+  const id=uid();
+  state.tasks.push({ id, text, priority:'mid', estPomo:1, donePomo:0, done:false, skipped:false });
+  state.order.push(id);
+  save(); renderPlan();
+}
+function renderPlan(){
+  renderHeader();
+  const ul=$('planList'); ul.innerHTML='';
+  const slots=slotList();
+  state.order.forEach(id=>{
+    const t=taskById(id); if(!t) return;
+    const li=document.createElement('li');
+    li.className='plan-item'; li.draggable=true; li.dataset.id=id;
+    const blockSlot = Object.keys(state.blocks).find(s=>state.blocks[s]===id) || '';
+    li.innerHTML = `
+      <span class="grip">⋮⋮</span>
+      <span class="mit-star ${state.mitId===id?'on':''}" data-act="mit" title="今日の1番（最重要）に設定">${state.mitId===id?'🐸':'☆'}</span>
+      <span class="pri-chip ${t.priority}" data-act="pri">${PRI[t.priority]}</span>
+      <span class="ptext">${esc(t.text)}</span>
+      <span class="pomo-ctrl">
+        <button data-act="pminus">−</button><b>${t.estPomo}</b>コマ<button data-act="pplus">＋</button>
+      </span>
+      <select class="slot-select" data-act="slot">
+        <option value="">コマ未指定</option>
+        ${slots.map((s,i)=>`<option value="${s}" ${s===blockSlot?'selected':''}>コマ${i+1}（${s}）</option>`).join('')}
+      </select>
+      <span class="del-x" data-act="del">×</span>`;
+    ul.appendChild(li);
+  });
+  bindPlanEvents();
+  renderReality();
+}
+/* 見積り vs 残り時間のリアリティチェック（プランニング・ファラシー対策） */
+function minutesNow(){ const d=new Date(); return d.getHours()*60+d.getMinutes(); }
+function minutesOf(hhmm){ let [h,m]=hhmm.split(':').map(Number); if(h===0&&m===0&&hhmm==='24:00')h=24; return h*60+m; }
+function computeReality(){
+  const pend=state.tasks.filter(t=>!t.done);
+  const estKoma=pend.reduce((s,t)=>s+t.estPomo,0);   // 1コマ＝1見積りポモ
+  // 業務時間内で「今」から取れる残りコマ数
+  const slots=slotList();
+  const ns=nowSlot();
+  const now=minutesNow(); const dayEnd=(()=>{let m=minutesOf(settings.dayEnd);return m<=0?24*60:m;})();
+  let availKoma;
+  if(ns){ availKoma = slots.length - slots.indexOf(ns); }            // 今のコマ以降
+  else if(now < minutesOf(settings.dayStart)){ availKoma = slots.length; } // 始業前＝全コマ
+  else { availKoma = 0; }                                            // 終業後
+  return { estKoma, availKoma, over: estKoma>availKoma };
+}
+function renderReality(){
+  const el=$('reality'); if(!el) return;
+  if(!state.tasks.filter(t=>!t.done).length){ el.innerHTML=''; el.className='reality'; return; }
+  const r=computeReality();
+  el.className='reality'+(r.over?' over':' ok');
+  const km=settings.komaMin||30;
+  const head=`見積り合計 <b>${r.estKoma}コマ</b> ／ 今から使える残り <b>${r.availKoma}コマ</b>（1コマ${km}分・業務 ${settings.dayStart}–${settings.dayEnd}）`;
+  el.innerHTML = r.over
+    ? `⚠️ <b>${r.estKoma-r.availKoma}コマ オーバー。</b> ${head}<br><span class="muted">入りきらない分は1〜3件に絞るか、明日のコマへ送りましょう。</span>`
+    : `✅ 残り${r.availKoma}コマに収まっています。 ${head}`;
+}
+function bindPlanEvents(){
+  $('planList').querySelectorAll('.plan-item').forEach(li=>{
+    const id=li.dataset.id, t=taskById(id);
+    li.querySelector('[data-act=mit]').onclick=()=>{ setMIT(id); };
+    li.querySelector('[data-act=pri]').onclick=()=>{ t.priority=PRI_NEXT[t.priority]; save(); renderPlan(); };
+    li.querySelector('[data-act=pplus]').onclick=()=>{ t.estPomo++; save(); renderPlan(); };
+    li.querySelector('[data-act=pminus]').onclick=()=>{ t.estPomo=Math.max(1,t.estPomo-1); save(); renderPlan(); };
+    li.querySelector('[data-act=del]').onclick=()=>{ removeTask(id); };
+    li.querySelector('[data-act=slot]').onchange=(e)=>{ assignSlot(id, e.target.value); };
+    // drag reorder
+    li.addEventListener('dragstart',()=>li.classList.add('dragging'));
+    li.addEventListener('dragend',()=>{ li.classList.remove('dragging'); syncOrderFromDOM(); });
+  });
+  const list=$('planList');
+  list.ondragover=(e)=>{
+    e.preventDefault();
+    const dragging=list.querySelector('.dragging'); if(!dragging) return;
+    const after=[...list.querySelectorAll('.plan-item:not(.dragging)')].find(el=>{
+      const r=el.getBoundingClientRect(); return e.clientY < r.top + r.height/2;
+    });
+    if(after) list.insertBefore(dragging, after); else list.appendChild(dragging);
+  };
+}
+function syncOrderFromDOM(){
+  state.order=[...$('planList').querySelectorAll('.plan-item')].map(li=>li.dataset.id);
+  save();
+}
+function removeTask(id){
+  state.tasks=state.tasks.filter(t=>t.id!==id);
+  state.order=state.order.filter(x=>x!==id);
+  Object.keys(state.blocks).forEach(s=>{ if(state.blocks[s]===id) delete state.blocks[s]; });
+  if(state.mitId===id) state.mitId=null;
+  save(); renderPlan();
+}
+function assignSlot(id, slot){
+  Object.keys(state.blocks).forEach(s=>{ if(state.blocks[s]===id) delete state.blocks[s]; });
+  if(slot) state.blocks[slot]=id;
+  save();
+}
+function setMIT(id){
+  if(state.mitId===id){ state.mitId=null; }   // 解除
+  else {
+    state.mitId=id;
+    // カエルを食べる：最重要を先頭へ
+    state.order=[id, ...state.order.filter(x=>x!==id)];
+  }
+  save(); renderPlan();
+}
+function esc(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ============ モードB：フォーカス ============ */
+function currentTask(){
+  const ns=nowSlot();
+  const bId=state.blocks[ns];
+  if(bId){ const t=taskById(bId); if(t && !t.done) return t; }
+  for(const id of state.order){ const t=taskById(id); if(t && !t.done && !t.skipped) return t; }
+  // 全部skipされていても未完了があれば拾う
+  for(const id of state.order){ const t=taskById(id); if(t && !t.done) return t; }
+  return null;
+}
+let heroTaskId=null;
+function renderFocus(){
+  renderHeader();
+  renderHero();
+  renderProgress();
+  renderUpNext();
+  renderDayList();
+  renderTimeline();
+}
+function renderHero(){
+  const t=currentTask();
+  const hero=$('hero');
+  if(!t){
+    hero.classList.add('hero-empty');
+    $('heroTask').textContent='🎉 今日のタスク完了！';
+    $('heroMeta').innerHTML='お疲れさまでした。ゆっくり休んでください。';
+    heroTaskId=null;
+    return;
+  }
+  hero.classList.remove('hero-empty');
+  heroTaskId=t.id;
+  $('heroTask').textContent=t.text;
+  const ns=nowSlot();
+  const fromBlock = state.blocks[ns]===t.id;
+  $('heroMeta').innerHTML =
+    (state.mitId===t.id?`<span class="mit-badge">🐸 今日の1番</span>`:'')+
+    `<span class="pri-chip ${t.priority}">${PRI[t.priority]}</span>`+
+    `<span>${t.donePomo}/${t.estPomo} コマ</span>`+
+    (fromBlock?`<span>🕐 コマ${komaIndex(ns)}（${ns}）の予定</span>`:`<span>キューの先頭</span>`);
+}
+function renderProgress(){
+  const total=state.tasks.length, done=state.tasks.filter(t=>t.done).length;
+  const pct= total? Math.round(done/total*100):0;
+  $('progPct').textContent=pct+'%';
+  $('progBar').style.width=pct+'%';
+  $('progText').textContent= total? `完了 ${done}件 ／ 残り ${total-done}件　（集中セッション ${state.pomodoroCount}回）` : 'タスクがありません';
+}
+function renderUpNext(){
+  const ul=$('upnext'); ul.innerHTML='';
+  const next=state.order.map(taskById).filter(t=>t&&!t.done&&t.id!==heroTaskId).slice(0,3);
+  if(!next.length){ ul.innerHTML='<li style="border:none;background:none">この後のタスクはありません</li>'; return; }
+  next.forEach((t,i)=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<span class="n">${i+1}</span><span>${esc(t.text)}</span>`;
+    ul.appendChild(li);
+  });
+}
+function renderDayList(){
+  const ul=$('dayList'); ul.innerHTML='';
+  state.order.forEach(id=>{
+    const t=taskById(id); if(!t) return;
+    const li=document.createElement('li');
+    li.className=(t.done?'done ':'')+(id===heroTaskId?'cur':'');
+    li.draggable=true; li.dataset.id=id;
+    li.innerHTML=`
+      <span class="chk ${t.done?'on':''}" data-act="chk">${t.done?'✓':''}</span>
+      <span class="dtext">${state.mitId===id?'🐸 ':''}${esc(t.text)}</span>
+      <span class="dpomo">${t.donePomo}/${t.estPomo} コマ</span>`;
+    ul.appendChild(li);
+  });
+  ul.querySelectorAll('li').forEach(li=>{
+    const id=li.dataset.id;
+    li.querySelector('[data-act=chk]').onclick=()=>{ const t=taskById(id); t.done=!t.done; if(t.done)t.skipped=false; save(); renderFocus(); };
+    li.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain',id); });
+  });
+}
+function renderTimeline(){
+  const tl=$('timeline'); tl.innerHTML='';
+  const ns=nowSlot();
+  slotList().forEach((s,i)=>{
+    const id=state.blocks[s]; const t=id?taskById(id):null;
+    const div=document.createElement('div');
+    div.className='tl-slot'+(t?' filled':'')+(s===ns?' now':'');
+    div.dataset.slot=s;
+    div.innerHTML=`<span class="tl-time"><b>コマ${i+1}</b><br>${s}</span><span class="tl-task">${t?esc(t.text):'<span class="muted" style="opacity:.5">＋ ドロップ</span>'}</span>`;
+    // drop target
+    div.addEventListener('dragover',e=>{ e.preventDefault(); div.classList.add('dragover'); });
+    div.addEventListener('dragleave',()=>div.classList.remove('dragover'));
+    div.addEventListener('drop',e=>{
+      e.preventDefault(); div.classList.remove('dragover');
+      const dropId=e.dataTransfer.getData('text/plain');
+      if(dropId){ assignSlot(dropId, s); renderFocus(); }
+    });
+    // クリックで解除
+    if(t){ div.querySelector('.tl-task').onclick=()=>{ delete state.blocks[s]; save(); renderFocus(); }; }
+    tl.appendChild(div);
+  });
+}
+
+/* ============ タイマー ============ */
+const PHASE = { focus:'集中', short:'小休憩', long:'長休憩' };
+let phase='focus', remain=settings.focusMin*60, running=false, tick=null, reached0=false;
+
+function phaseSec(p){ return (p==='focus'?settings.focusMin: p==='short'?settings.shortBreak: settings.longBreak)*60; }
+function fmt(s){ s=Math.max(0,s); return pad(Math.floor(s/60))+':'+pad(s%60); }
+function renderTimer(){
+  $('timer').textContent=fmt(remain);
+  $('timer').className='timer'+(remain<=30?' warn':'')+(remain<=10?' pulse':'');
+  $('phaseLabel').textContent=PHASE[phase];
+  $('breath').classList.toggle('running', running);
+  $('presets').querySelectorAll('.preset').forEach(b=>b.classList.toggle('on', b.dataset.phase===phase));
+  renderPomoDots();
+}
+function renderPomoDots(){
+  const wrap=$('pomoDots'); wrap.innerHTML='';
+  for(let i=0;i<4;i++){ const i2=document.createElement('i'); if(i < state.pomodoroCount%4) i2.className='on'; wrap.appendChild(i2); }
+}
+function setPhase(p, autostart){
+  phase=p; remain=phaseSec(p); reached0=false;
+  renderTimer();
+  if(autostart){ startTimer(); } else { stopTimer(); }
+}
+function step(){
+  if(remain<=0){
+    if(!reached0){ reached0=true; chime(); onPhaseComplete(); }
+    $('timer').textContent='00:00';
+    $('timer').className='timer warn pulse';
+    return;
+  }
+  remain--;
+  renderTimer();
+}
+function startTimer(){
+  if(running) return;
+  running=true; document.body.classList.add('focus-mode');
+  $('playBtn').textContent='一時停止';
+  renderTimer();
+  tick=setInterval(step,1000);
+}
+function stopTimer(){
+  running=false; document.body.classList.remove('focus-mode');
+  $('playBtn').textContent='開始';
+  clearInterval(tick); tick=null;
+  $('breath').classList.remove('running');
+}
+function onPhaseComplete(){
+  if(phase==='focus'){
+    state.pomodoroCount++;
+    const t=heroTaskId&&taskById(heroTaskId);
+    if(t){ t.donePomo++; }
+    save();
+    renderProgress(); renderHero(); renderDayList();
+    // 4回ごと長休憩
+    const next = (state.pomodoroCount%4===0)?'long':'short';
+    setTimeout(()=>setPhase(next,false),300);
+  }else{
+    setTimeout(()=>setPhase('focus',false),300);
+  }
+}
+/* WebAudio 簡易チャイム */
+let actx=null;
+function chime(){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    [880,1175,1568].forEach((f,i)=>{
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      o.connect(g); g.connect(actx.destination);
+      const t0=actx.currentTime+i*0.18;
+      g.gain.setValueAtTime(0,t0);
+      g.gain.linearRampToValueAtTime(0.25,t0+0.03);
+      g.gain.exponentialRampToValueAtTime(0.001,t0+0.6);
+      o.start(t0); o.stop(t0+0.65);
+    });
+  }catch(e){}
+}
+
+/* nowSlot 監視：時間割が次ブロックへ移ったらヒーロー更新 */
+let lastSlot=nowSlot();
+setInterval(()=>{
+  const ns=nowSlot();
+  if(ns!==lastSlot){ lastSlot=ns; if($('modeB').style.display!=='none'){ renderHero(); renderTimeline(); renderProgress(); } }
+},15000);
+
+/* ============ イベント ============ */
+$('planInput').addEventListener('keydown',e=>{
+  // IME（漢字変換）の確定Enterは無視する
+  if(e.isComposing || e.keyCode===229) return;
+  if(e.key==='Enter'){ addTask($('planInput').value); $('planInput').value=''; }
+});
+$('planAddBtn').onclick=()=>{ addTask($('planInput').value); $('planInput').value=''; $('planInput').focus(); };
+$('startFocusBtn').onclick=()=>{
+  if(!state.tasks.length){ alert('まずタスクを1つ追加してください'); return; }
+  state.planned=true; save(); showMode('B');
+};
+$('planBtn').onclick=()=>{ stopTimer(); showMode('A'); };
+
+$('playBtn').onclick=()=>{ if(actx===null){try{actx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}} running?stopTimer():startTimer(); };
+$('resetBtn').onclick=()=>{ stopTimer(); remain=phaseSec(phase); reached0=false; renderTimer(); };
+$('skipBtn').onclick=()=>{
+  const t=heroTaskId&&taskById(heroTaskId);
+  if(t){ t.skipped=true; save(); stopTimer(); setPhase('focus',false); renderFocus(); }
+};
+$('doneBtn').onclick=()=>{
+  const t=heroTaskId&&taskById(heroTaskId);
+  if(t){ t.done=true; t.skipped=false; save(); }
+  stopTimer(); setPhase('focus',false); renderFocus();
+};
+$('presets').querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{ stopTimer(); setPhase(b.dataset.phase,false); };
+});
+$('tlToggle').onclick=()=>$('timeline').classList.toggle('open');
+$('fsBtn').onclick=()=>{ document.body.classList.add('fullscreen'); window.scrollTo(0,0); };
+$('fsExitBtn').onclick=()=>document.body.classList.remove('fullscreen');
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.body.classList.remove('fullscreen'); });
+$('rebuildBtn').onclick=()=>rebuildTimeline();
+/* 残りタスクを「今」から残り時間に再配置（計画が崩れたら作り直す） */
+function rebuildTimeline(){
+  const slots=slotList();
+  const ns=nowSlot();
+  const startIdx=Math.max(0, slots.indexOf(ns));
+  // 過去ブロックは温存、現在以降を一旦クリア
+  slots.slice(startIdx).forEach(s=>{ delete state.blocks[s]; });
+  // 未完了タスクを order 順に、estPomo 個分の連続スロットへ詰める
+  let si=startIdx;
+  for(const id of state.order){
+    const t=taskById(id); if(!t || t.done) continue;
+    const need=Math.max(1, t.estPomo);
+    for(let k=0;k<need && si<slots.length;k++,si++){ state.blocks[slots[si]]=id; }
+    if(si>=slots.length) break;
+  }
+  save();
+  $('timeline').classList.add('open');
+  renderFocus();
+}
+
+/* 設定モーダル */
+$('settingsBtn').onclick=()=>{
+  $('setFocus').value=settings.focusMin; $('setShort').value=settings.shortBreak;
+  $('setLong').value=settings.longBreak; $('setStart').value=settings.dayStart;
+  $('setEnd').value=settings.dayEnd==='24:00'?'23:59':settings.dayEnd;
+  $('modalBg').classList.add('open');
+};
+$('setClose').onclick=()=>$('modalBg').classList.remove('open');
+$('modalBg').onclick=(e)=>{ if(e.target===$('modalBg')) $('modalBg').classList.remove('open'); };
+$('setSave').onclick=()=>{
+  settings.focusMin=Math.max(1,+$('setFocus').value||25);
+  settings.shortBreak=Math.max(1,+$('setShort').value||5);
+  settings.longBreak=Math.max(1,+$('setLong').value||15);
+  settings.dayStart=$('setStart').value||'06:00';
+  settings.dayEnd=$('setEnd').value||'24:00';
+  saveSettings();
+  if(!running){ remain=phaseSec(phase); renderTimer(); }
+  $('modalBg').classList.remove('open');
+  if($('modeB').style.display!=='none') renderFocus(); else renderPlan();
+};
+$('resetDay').onclick=()=>{
+  if(confirm('今日のタスク・時間割・集中記録をすべて消去します。よろしいですか？')){
+    state={ date:todayKey(), planned:false, tasks:[], order:[], blocks:{}, pomodoroCount:0, mitId:null };
+    save(); $('modalBg').classList.remove('open'); stopTimer(); init();
+  }
+};
+
+/* ============ 初期化 ============ */
+function init(){
+  remain=phaseSec('focus'); phase='focus'; reached0=false;
+  renderTimer();
+  showMode(state.planned?'B':'A');
+  if(!state.planned) setTimeout(()=>$('planInput').focus(),100);
+}
+init();
+</script>
+</body>
+</html>
